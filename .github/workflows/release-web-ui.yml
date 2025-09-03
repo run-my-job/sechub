@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       actor-email:
-        description: Insert your email address here. It will be used in the generated pull requests
+        description: Insert your email address here. It will be used in the 
+          generated pull requests
         required: true
       web-ui-version:
         description: Web-UI Version (e.g. 1.0.0)
@@ -29,7 +30,7 @@ env:
 jobs:
   release-version:
     name: Create Web-UI release
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
 
       - name: "Show Inputs"
@@ -81,7 +82,8 @@ jobs:
       - name: Create pull request for SPDX license headers
         id: pr_spdx_headers
         if: steps.apply-headers.outputs.commits != ''
-        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
+        uses: 
+          peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
         with:
           branch: release-spdx-headers
           branch-suffix: short-commit-hash
@@ -140,9 +142,11 @@ jobs:
       # ******************************************
       # W e b - U I  release
       # ******************************************
-      - name: Prepare PDS-Tools ${{ inputs.pds-tools-version }} release artifacts
+      - name: Prepare PDS-Tools ${{ inputs.pds-tools-version }} release 
+          artifacts
         shell: bash
-        run: sha256sum $WEB_UI_RELEASE_ZIPFILE > $WEB_UI_RELEASE_ZIPFILE.sha256sum
+        run: sha256sum $WEB_UI_RELEASE_ZIPFILE > 
+          $WEB_UI_RELEASE_ZIPFILE.sha256sum
 
       - name: Create PDS-Tools ${{ inputs.pds-tools-version }} release draft
         shell: bash
@@ -180,7 +184,8 @@ jobs:
           milestone: ${{ inputs.web-ui-milestone-number }}
 
       # Build SecHub Web-UI container image + push to ghcr
-      - name: Build SecHub web-ui ${{ inputs.web-ui-version }} container image + push to ghcr
+      - name: Build SecHub web-ui ${{ inputs.web-ui-version }} container image +
+          push to ghcr
         run: |
           WEB_UI_VERSION="${{ inputs.web-ui-version }}"
           DOCKER_REGISTRY="$ACTIONS_SECHUB_REGISTRY/web-ui"

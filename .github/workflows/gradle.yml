@@ -1,47 +1,13 @@
 # SPDX-License-Identifier: MIT
 name: Java & Go CI
 
-on:
-  push:
-    branches:
-      - 'develop'
-      - 'hotfix'
-      - 'main'
-      - 'master'
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!github-actions/**'
-      - '!ide-plugins/**'
-      - '!sechub-doc/**'
-      - '!sechub-pds-solutions/**'
-      - '!sechub-solution/**'
-      - '!sechub-website/**'
-      - '!sechub-web-ui/**'
-      - '!sechub-web-ui-solution/**'
-      - '.github/workflows/gradle.yml'
-  pull_request:
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!github-actions/**'
-      - '!ide-plugins/**'
-      - '!sechub-doc/**'
-      - '!sechub-pds-solutions/**'
-      - '!sechub-solution/**'
-      - '!sechub-website/**'
-      - '!sechub-web-ui/**'
-      - '!sechub-web-ui-solution/**'
-      - '.github/workflows/gradle.yml'
-
-  # enable manual triggering of workflow
-  workflow_dispatch:
+on: push
 
 jobs:
   build:
     # Skip run when triggered by a tag
     if: ${{ github.ref_type != 'tag' }}
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
@@ -52,7 +18,8 @@ jobs:
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
+        uses: 
+          gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
         with:
           # To prevent a fill-up of the actions cache:
           # Only write to the cache for builds on the 'master' branch.
@@ -80,14 +47,17 @@ jobs:
         run: ./gradlew :sechub-cli:buildGo :sechub-cli:testGo
 
       - name: Build Server, DAUI and generate OpenAPI file
-        run: ./gradlew ensureLocalhostCertificate build generateOpenapi -x :sechub-cli:build
+        run: ./gradlew ensureLocalhostCertificate build generateOpenapi -x 
+          :sechub-cli:build
 
       - name: Generate and build Java projects related to SecHub Java API
-        run: ./gradlew :sechub-api-java:build :sechub-systemtest:build :sechub-pds-tools:buildPDSToolsCLI -Dsechub.build.stage=api-necessary
+        run: ./gradlew :sechub-api-java:build :sechub-systemtest:build 
+          :sechub-pds-tools:buildPDSToolsCLI -Dsechub.build.stage=api-necessary
 
       # Integration test
       - name: Start Integration Test Servers
-        run: ./gradlew :sechub-integrationtest:startIntegrationTestInstances --console=plain
+        run: ./gradlew :sechub-integrationtest:startIntegrationTestInstances 
+          --console=plain
 
       - name: Run Integration Tests
         run: ./gradlew :sechub-integrationtest:integrationtest --console=plain
@@ -98,11 +68,12 @@ jobs:
       # We use 'if: always()' to run a step even if a previous step failed
       - name: Stop Integration Test Servers
         if: always()
-        run: ./gradlew :sechub-integrationtest:stopIntegrationTestInstances --console=plain
+        run: ./gradlew :sechub-integrationtest:stopIntegrationTestInstances 
+          --console=plain
 
       - name: Create combined test report
         if: always()
-        run: ./gradlew createCombinedTestReport 
+        run: ./gradlew createCombinedTestReport
 
       # -----------------------------------------
       # Upload Build Artifacts

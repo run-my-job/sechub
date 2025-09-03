@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       actor-email:
-        description: Insert your email address here. It will be used in the generated pull requests
+        description: Insert your email address here. It will be used in the 
+          generated pull requests
         required: true
       server-version:
         description: Server Version (e.g. 0.27.0)
@@ -41,7 +42,7 @@ env:
 jobs:
   release-version:
     name: Create releases
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: "Show Inputs"
         run: |
@@ -51,12 +52,14 @@ jobs:
           echo "PDS '${{ inputs.pds-version }}' - Milestone '${{ inputs.pds-milestone-number }}'"
       # Check inputs if a milestone number is provided for each version to be released:
       - name: "Verify Input: Server"
-        if: (inputs.server-version != '') && (inputs.server-milestone-number == '')
+        if: (inputs.server-version != '') && (inputs.server-milestone-number == 
+          '')
         run: |
           echo "For Server release, server-milestone-number must be provided!"
           exit 1
       - name: "Verify Input: Client"
-        if: (inputs.client-version != '') && (inputs.client-milestone-number == '')
+        if: (inputs.client-version != '') && (inputs.client-milestone-number == 
+          '')
         run: |
           echo "For Client release, client-milestone-number must be provided!"
           exit 1
@@ -67,7 +70,8 @@ jobs:
           exit 1
 
       - name: Install required packages
-        run: sudo apt-get -y install build-essential dpkg-dev fakeroot graphviz hub
+        run: sudo apt-get -y install build-essential dpkg-dev fakeroot graphviz 
+          hub
 
       - name: Checkout master
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -78,11 +82,13 @@ jobs:
       # Create temporary local tags, so we build documentation for this tag...
       # The final tag on git server side will be done by the release when the draft is saved as "real" release
       # automatically.
-      - name: "Temporary tag server version: v${{ inputs.server-version }}-server - if defined"
+      - name: "Temporary tag server version: v${{ inputs.server-version }}-server
+          - if defined"
         if: inputs.server-version != ''
         run: git tag v${{ inputs.server-version }}-server
 
-      - name: "Temporary tag client version: v${{ inputs.client-version }}-client - if defined"
+      - name: "Temporary tag client version: v${{ inputs.client-version }}-client
+          - if defined"
         if: inputs.client-version != ''
         run: git tag v${{ inputs.client-version }}-client
 
@@ -100,7 +106,8 @@ jobs:
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
+        uses: 
+          gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
         with:
           # To prevent a fill-up of the actions cache:
           # Only write to the cache for builds on the 'master' branch.
@@ -149,7 +156,8 @@ jobs:
       - name: Create pull request for SPDX license headers
         id: pr_spdx_headers
         if: steps.apply-headers.outputs.commits != ''
-        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
+        uses: 
+          peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
         with:
           branch: release-spdx-headers
           branch-suffix: short-commit-hash
@@ -176,13 +184,15 @@ jobs:
       # Build SecHub Server + PDS
       # ----------------------
       - name: Build Server and PDS artifacts
-        run: ./gradlew ensureLocalhostCertificate build generateOpenapi -x :sechub-cli:build
+        run: ./gradlew ensureLocalhostCertificate build generateOpenapi -x 
+          :sechub-cli:build
 
       # ----------------------
       # Build API Java publish
       # ----------------------
       - name: Generate and build Java projects related to SecHub Java API
-        run: ./gradlew :sechub-api-java:build :sechub-systemtest:build :sechub-pds-tools:buildPDSToolsCLI -Dsechub.build.stage=api-necessary
+        run: ./gradlew :sechub-api-java:build :sechub-systemtest:build 
+          :sechub-pds-tools:buildPDSToolsCLI -Dsechub.build.stage=api-necessary
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
 
@@ -190,7 +200,8 @@ jobs:
       # Integration test
       # ----------------------
       - name: Start Integration Test Servers
-        run: ./gradlew :sechub-integrationtest:startIntegrationTestInstances --console=plain
+        run: ./gradlew :sechub-integrationtest:startIntegrationTestInstances 
+          --console=plain
 
       - name: Run Integration Tests
         run: ./gradlew :sechub-integrationtest:integrationtest --console=plain
@@ -201,7 +212,8 @@ jobs:
       # We use 'if: always()' to run a step even if a previous step failed
       - name: Stop Integration Test Servers
         if: always()
-        run: ./gradlew :sechub-integrationtest:stopIntegrationTestInstances --console=plain
+        run: ./gradlew :sechub-integrationtest:stopIntegrationTestInstances 
+          --console=plain
 
       - name: Create combined test report
         if: always()
@@ -309,7 +321,8 @@ jobs:
       # -----------------------------------------
       - name: Create pull request for website and release documentation
         id: pr_release_documentation
-        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
+        uses: 
+          peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
         with:
           branch: release-documentation
           branch-suffix: short-commit-hash
@@ -398,7 +411,8 @@ jobs:
           milestone: ${{ inputs.server-milestone-number }}
 
       # Build Server container image + push to ghcr
-      - name: Build Server ${{ inputs.server-version }} container image + push to ghcr
+      - name: Build Server ${{ inputs.server-version }} container image + push 
+          to ghcr
         if: inputs.server-version != ''
         run: |
           SERVER_VERSION="${{ inputs.server-version }}"
@@ -427,7 +441,8 @@ jobs:
       # ******************************************
       # C l i e n t  release
       # ******************************************
-      - name: Create client binary release asset sechub-cli-${{ inputs.client-version }}.zip
+      - name: Create client binary release asset sechub-cli-${{ 
+          inputs.client-version }}.zip
         if: inputs.client-version != ''
         run: |
           cd sechub-cli/build/go
@@ -437,7 +452,8 @@ jobs:
       - name: Create client Debian packages
         if: inputs.client-version != ''
         shell: bash
-        run: sechub-cli/script/build-debian-packages.sh ${{ inputs.client-version }}
+        run: sechub-cli/script/build-debian-packages.sh ${{ 
+          inputs.client-version }}
 
       - name: Create client ${{ inputs.client-version }} release draft
         if: inputs.client-version != ''
@@ -530,7 +546,8 @@ jobs:
           milestone: ${{ inputs.pds-milestone-number }}
 
       # Build pds-base container image + push to ghcr
-      - name: Build pds-base ${{ inputs.server-version }} container image + push to ghcr
+      - name: Build pds-base ${{ inputs.server-version }} container image + push
+          to ghcr
         if: inputs.pds-version != ''
         run: |
           PDS_VERSION="${{ inputs.pds-version }}"
@@ -585,6 +602,7 @@ jobs:
     needs: release-version
     # Build all PDS solutions based on above released pds-base image
     name: Build all PDS solutions
-    uses: mercedes-benz/sechub/.github/workflows/build+publish-all-pds-solutions.yml@develop
+    uses: 
+      mercedes-benz/sechub/.github/workflows/build+publish-all-pds-solutions.yml@develop
     with:
       pds-version: ${{ inputs.pds-version }}

@@ -5,12 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       publish-documentation:
-        description: Insert your email address here if you want to create a PR for Github pages update (branch `master`)
+        description: Insert your email address here if you want to create a PR 
+          for Github pages update (branch `master`)
         required: false
   schedule:
     # Nightly build documentation:
     # cron runs on the default branch: `develop` in our case.
-    - cron:  '32 23 * * *'
+    - cron: '32 23 * * *'
 
 env:
   ACTIONS_SECHUB_DOC_RELEASE_BRANCH: master
@@ -18,7 +19,7 @@ env:
 jobs:
   build-documentation:
     name: build documentation
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: "Show + check Input and git branch"
         run: |
@@ -43,7 +44,8 @@ jobs:
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
+        uses: 
+          gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96
         with:
           # To prevent a fill-up of the actions cache:
           # Only write to the cache for builds on the 'master' branch.
@@ -94,7 +96,8 @@ jobs:
       # Update and commit documentation for https://mercedes-benz.github.io/sechub/
       # -----------------------------------------
       - name: Update documentation - publish and commit
-        if: (inputs.publish-documentation != '') && (github.ref_name == env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
+        if: (inputs.publish-documentation != '') && (github.ref_name == 
+          env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
         run: |
           git config user.name "$GITHUB_TRIGGERING_ACTOR (via github-actions)"
           git config user.email "${{ inputs.publish-documentation }}"
@@ -106,9 +109,11 @@ jobs:
       # Create pull request for documentation update
       # -----------------------------------------
       - name: Update website and documentation - Create pull request
-        if: (inputs.publish-documentation != '') && (github.ref_name == env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
+        if: (inputs.publish-documentation != '') && (github.ref_name == 
+          env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
         id: pr_release_documentation
-        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
+        uses: 
+          peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
         with:
           branch: release-documentation
           branch-suffix: short-commit-hash
@@ -120,7 +125,8 @@ jobs:
             -> Please review before merge.
 
       - name: Update documentation - Print PR infos
-        if: (inputs.publish-documentation != '') && (github.ref_name == env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
+        if: (inputs.publish-documentation != '') && (github.ref_name == 
+          env.ACTIONS_SECHUB_DOC_RELEASE_BRANCH)
         run: |
           echo "Pull Request Number - ${{ steps.pr_release_documentation.outputs.pull-request-number }}"
           echo "Pull Request URL - ${{ steps.pr_release_documentation.outputs.pull-request-url }}"

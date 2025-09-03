@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       pds-solution:
-        description: pds solution to build (e.g. gosec ; see sechub-pds-solutions/)
+        description: pds solution to build (e.g. gosec ; see 
+          sechub-pds-solutions/)
         required: true
       pds-version:
         description: pds-base version to use (e.g. 1.0.0)
@@ -29,7 +30,7 @@ env:
 jobs:
   build-pds-solution:
     name: Build and publish pds-${{ inputs.pds-solution }}
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: "Show Inputs"
         run: |
@@ -47,7 +48,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # Build pds solution container image + push to ghcr
-      - name: Build pds-${{ inputs.pds-solution }} container image + push to ghcr
+      - name: Build pds-${{ inputs.pds-solution }} container image + push to 
+          ghcr
         shell: bash
         run: |
           PDS_SOLUTION="${{ inputs.pds-solution }}"
